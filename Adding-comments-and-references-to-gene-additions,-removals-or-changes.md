@@ -29,4 +29,38 @@ The "Reference" column in the tables present in `results/pombase_tables` can be 
     2022-05-24	SPNCRNA.214	ter1	before	I:complement(3084610..3086022)			
     ```
 
+## Automatic recording of merges in Comment column
+
+There is no need to manually indicate into which existing gene a deleted gene was merged into, as long as the deleted gene exists as a synonym of the existing gene. For instance, the information from this CDS feature:
+    
+```
+FT   CDS             complement(1905728..1905820)
+FT                   /synonym="SPAC110.05"
+[...]
+FT                   /systematic_id="SPAC110.06"
+```
+
+Is used to populate the comment in this line in `results/pombase_tables/removed-gene-data-protein-coding.tsv`:
+
+```tsv
+SPAC110.05		2016-07-14	complement(1905728..1905820)	Merged into SPAC110.06	
+```
+
+
 ## Manual reference and comment addition to changes, new genes and deleted genes
+
+To manually add comments and references to changes, removal/merges or additions add rows to the files:
+
+```
+gene_changes_comments_and_pmids
+├── gene-coordinate-change-data.tsv > for changes
+├── new-gene-data.tsv > for new genes
+└── removed-gene-data.tsv > for removed genes
+```
+
+* Changes: The comments will be added to the change applied to the gene with the indicated systematic_id that has the closest date to the one indicated.
+    > Legacy columns were removed in [this commit](https://github.com/pombase/genome_changelog/commit/c8633809ef4b939e97f5fc302621d4fc1ead477a)
+* New genes: Only one row per gene should exist. The date column is legacy and is not used.
+* Removed genes: Only one row per gene should exist. The date column is legacy and is not used. There is no need to indicate into which existing gene a deleted gene was merged into (see above).
+
+After editing the file, run the GitHub action that runs the pipeline and the files in `results/pombase_tables` will be updated.
